@@ -37,7 +37,7 @@ def demandar_columna():
         entrada = texto_a_numero(input())
         if isinstance(entrada,int) and entrada >= 0:
             return entrada
-        print("\nla columna no existe")
+        print("\nla columna no existe\n")
         
 def columna_ordenador(tabla):
     #al azar
@@ -46,7 +46,8 @@ def columna_ordenador(tabla):
         if t.columna_valida(tabla,columna):
             columnas_libres.append(columna)
     posicion = random.choice(columnas_libres)
-    t.colocar_ficha(tabla,posicion,1)
+    return posicion
+    
 
 def main():
     args = recibir_argumentos()
@@ -64,12 +65,31 @@ def main():
         print("<columnas>   Columnas del tablero, mínimo n (por defecto, 7)")
 
     else:
-        tabla = t.crear_tabla(9,5)
+        nombre, fichas_en_linea, filas, columnas = args[0], args[1], args[2], args[3]
+        tabla = t.crear_tabla(filas,columnas)
         
-        for _ in range(20):
-            columna_ordenador(tabla)
-        
-        t.imprimir_tabla(tabla)
+        terminar = False
+        while not terminar:
+            t.imprimir_tabla(tabla)
+            pedir_columna = True
+            while pedir_columna:
+                posicion = demandar_columna()
+                if posicion > columnas:
+                    print("\nla columna no existe\n")
+                else:
+                    pedir_columna = False
+            
+            t.colocar_ficha(tabla,posicion,0)
+            if t.comprueba_ganador(tabla,t.flia_vacia_mas_alta(tabla,posicion)+1,posicion,fichas_en_linea):
+                print("ganaste")
+                terminar = True
+            posicion = columna_ordenador(tabla)
+            t.colocar_ficha(tabla,posicion,1)
+            if t.comprueba_ganador(tabla,t.flia_vacia_mas_alta(tabla,posicion),posicion,fichas_en_linea):
+                print("perdiste")
+                terminar = True
+            
+            
 
 
 if __name__ == "__main__":
