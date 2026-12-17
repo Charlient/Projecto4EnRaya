@@ -39,10 +39,14 @@ def demandar_columna():
             return entrada
         print("\nla columna no existe")
         
-    
-
-def columna_ordenador():
-    pass
+def columna_ordenador(tabla):
+    #al azar
+    columnas_libres = []
+    for columna in range(len(tabla[0])):
+        if t.columna_valida(tabla,columna):
+            columnas_libres.append(columna)
+    posicion = random.choice(columnas_libres)
+    t.colocar_ficha(tabla,posicion,1)
 
 def main():
     args = recibir_argumentos()
@@ -61,30 +65,12 @@ def main():
 
     else:
         tabla = t.crear_tabla(9,5)
-        t.colocar_ficha(tabla,0,0)
-        t.colocar_ficha(tabla,0,1)
-        t.colocar_ficha(tabla,2,0)
-        t.colocar_ficha(tabla,1,0)
-        t.colocar_ficha(tabla,3,1)
-        t.colocar_ficha(tabla,1,0)
-        t.colocar_ficha(tabla,1,0)
-        t.colocar_ficha(tabla,1,0)
-        t.colocar_ficha(tabla,1,0)
-        t.colocar_ficha(tabla,2,0)
-        t.colocar_ficha(tabla,3,0)
-        t.colocar_ficha(tabla,3,0)
-        t.colocar_ficha(tabla,4,0)
-        t.colocar_ficha(tabla,4,0)
-        t.colocar_ficha(tabla,4,0)
-        t.colocar_ficha(tabla,4,0)
+        
+        for _ in range(20):
+            columna_ordenador(tabla)
+        
         t.imprimir_tabla(tabla)
-        print(t.columna_valida(tabla,9))
-        print(t.columna_valida(tabla,0))
-        print(t.flia_vacia_mas_alta(tabla,0))
-        print(t.flia_vacia_mas_alta(tabla,1))
-        print(t.gana_horizontalmente(tabla,4,0))
-        print(t.gana_verticalmente(tabla,4,1))
-        print(t.gana_diagonalmente(tabla,4,1))
+
 
 if __name__ == "__main__":
     main()
