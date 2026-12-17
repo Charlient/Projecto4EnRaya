@@ -37,6 +37,8 @@ def demandar_columna():
         entrada = texto_a_numero(input())
         if isinstance(entrada,int) and entrada >= 0:
             return entrada
+        print("\nla columna no existe")
+        
     
 
 def columna_ordenador():
