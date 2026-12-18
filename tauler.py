@@ -10,7 +10,7 @@ FICHA_JUGADOR = "X"
 FICHA_MAQUINA = "O"
 FUERA_TABLERO = "_"
 
-def crear_tabla(filas = FILAS, columnas = COLUMNAS):
+def crea_tauler(filas = FILAS, columnas = COLUMNAS):
     """Crea un tablero vacío.
 
     Parámetros:
@@ -20,16 +20,17 @@ def crear_tabla(filas = FILAS, columnas = COLUMNAS):
     """
     return [[VACIO] * columnas for _ in range (filas)]
 
-def imprimir_tabla(tabla): #tabla = lista de listas
-    """Muestra el tablero por pantalla, con el número de cada columna arriba
-    y el de cada fila a la izquierda.
+def imprimeix_tauler(tabla): #tabla = lista de listas
+    """Muestra el tablero por pantalla, con el número de cada columna encima.
 
     Parámetros: tabla, el tablero (lista de listas).
-    Devuelve: nada.
+    Devuelve: nada. Si el tablero no tiene filas, no muestra nada.
     """
-    print("   ", *range(len(tabla[0])))
-    for i, fila in enumerate(tabla):
-        print(i,"|",*fila,"|", sep=" ")
+    if len(tabla) == 0:
+        return
+    print(" ", *range(len(tabla[0])))
+    for fila in tabla:
+        print("|", *fila, "|")
 
 def columna_valida(tabla, columna): #tabla = lista de listas, columna = numero de columna empezando desde 0
     """Comprueba si se puede colocar una ficha en una columna, es decir,
@@ -72,7 +73,7 @@ def fila_valida(tabla, fila):
         return False
     return True
 
-def colocar_ficha(tabla, columna, ficha): #tabla = lista de listas, ficha = 0 jugador, 1 computadora
+def coloca_fitxa(tabla, columna, ficha): #tabla = lista de listas, ficha = 0 jugador, 1 computadora
     """Coloca una ficha en la casilla vacía más baja de una columna.
     Modifica el tablero que recibe.
 
@@ -80,10 +81,12 @@ def colocar_ficha(tabla, columna, ficha): #tabla = lista de listas, ficha = 0 ju
         tabla, el tablero (lista de listas).
         columna, el número de la columna (empezando en 0).
         ficha, 0 para una ficha del jugador o 1 para una de la máquina.
-    Devuelve: la fila donde se colocó la ficha, o -1 si la columna no existe
-    o está llena (en ese caso no se coloca nada).
+    Devuelve: la fila donde se colocó la ficha, o -1 si la columna no existe,
+    si está llena o si ficha no es 0 ni 1 (en esos casos no se coloca nada).
     """
     fila_a_colocar = fila_vacia_mas_alta(tabla,columna)
+    if ficha != 0 and ficha != 1:
+        fila_a_colocar = -1
     if fila_a_colocar != -1:
         tabla[fila_a_colocar][columna] = FICHA_JUGADOR if ficha == 0 else FICHA_MAQUINA
     return fila_a_colocar
@@ -97,9 +100,12 @@ def colocar_ficha_temp(tabla, columna, ficha): #tabla = lista de listas, ficha =
         columna, el número de la columna (empezando en 0).
         ficha, 0 para una ficha del jugador o 1 para una de la máquina.
     Devuelve: una tupla (fila, tabla_temp): la fila donde se colocó la ficha
-    (-1 si la columna no existe o está llena) y la copia del tablero con la ficha.
+    (-1 si la columna no existe, si está llena o si ficha no es 0 ni 1) y la
+    copia del tablero con la ficha (sin cambios si no se pudo colocar).
     """
     fila_a_colocar = fila_vacia_mas_alta(tabla,columna)
+    if ficha != 0 and ficha != 1:
+        fila_a_colocar = -1
     tabla_temp = []
     for fila in tabla:
         tabla_temp.append(fila[:])
@@ -108,7 +114,7 @@ def colocar_ficha_temp(tabla, columna, ficha): #tabla = lista de listas, ficha =
         tabla_temp[fila_a_colocar][columna] = FICHA_JUGADOR if ficha == 0 else FICHA_MAQUINA
     return fila_a_colocar,tabla_temp
 
-def hay_espacio_vacio_tabla(tabla): #tabla = lista de listas
+def hi_ha_espai(tabla): #tabla = lista de listas
     """Comprueba si queda alguna columna en la que se pueda colocar una ficha.
 
     Parámetros: tabla, el tablero (lista de listas).
@@ -120,7 +126,7 @@ def hay_espacio_vacio_tabla(tabla): #tabla = lista de listas
             vacio = True
     return vacio
 
-def gana_horizontalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
+def guanya_horitzontal(tabla,fila,columna,n = FICHAS_EN_LINEA):
     """Comprueba si la ficha de una casilla forma una línea horizontal de
     al menos n fichas iguales.
 
@@ -129,8 +135,11 @@ def gana_horizontalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
         fila, la fila de la ficha que se comprueba.
         columna, la columna de la ficha que se comprueba.
         n, las fichas en línea necesarias para ganar (por defecto, FICHAS_EN_LINEA).
-    Devuelve: True si hay línea, False si no la hay o si la casilla está vacía.
+    Devuelve: True si hay línea, False si no la hay, si la casilla está vacía
+    o si está fuera del tablero.
     """
+    if not fila_valida(tabla,fila) or not columna_existe(tabla,columna):
+        return False
     ficha = tabla[fila][columna]
     if ficha == VACIO:
         return False
@@ -163,7 +172,7 @@ def gana_horizontalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
     
     return total >= n
              
-def gana_verticalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
+def guanya_vertical(tabla,fila,columna,n = FICHAS_EN_LINEA):
     """Comprueba si la ficha de una casilla forma una línea vertical de
     al menos n fichas iguales.
 
@@ -172,8 +181,11 @@ def gana_verticalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
         fila, la fila de la ficha que se comprueba.
         columna, la columna de la ficha que se comprueba.
         n, las fichas en línea necesarias para ganar (por defecto, FICHAS_EN_LINEA).
-    Devuelve: True si hay línea, False si no la hay o si la casilla está vacía.
+    Devuelve: True si hay línea, False si no la hay, si la casilla está vacía
+    o si está fuera del tablero.
     """
+    if not fila_valida(tabla,fila) or not columna_existe(tabla,columna):
+        return False
     ficha = tabla[fila][columna]
     if ficha == VACIO:
         return False
@@ -214,14 +226,17 @@ def animar_caida(tabla, columna, ficha):
         tabla, el tablero (lista de listas).
         columna, el número de la columna (empezando en 0).
         ficha, 0 para una ficha del jugador o 1 para una de la máquina.
-    Devuelve: nada. Si la columna no existe o está llena, no muestra nada.
+    Devuelve: nada. Si la columna no existe, si está llena o si ficha no es
+    0 ni 1, no muestra nada.
     """
     fila_final = fila_vacia_mas_alta(tabla, columna)
+    if ficha != 0 and ficha != 1:
+        fila_final = -1
     for fila in range(fila_final + 1):
         tabla_temp = [f[:] for f in tabla]
         tabla_temp[fila][columna] = FICHA_JUGADOR if ficha == 0 else FICHA_MAQUINA
         limpiar_pantalla()
-        imprimir_tabla(tabla_temp)
+        imprimeix_tauler(tabla_temp)
         time.sleep(0.2)
 
 def limpiar_pantalla():
@@ -232,7 +247,7 @@ def limpiar_pantalla():
     """
     os.system("cls" if os.name == "nt" else "clear")
 
-def gana_diagonalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
+def guanya_diagonal(tabla,fila,columna,n = FICHAS_EN_LINEA):
     """Comprueba si la ficha de una casilla forma una línea diagonal de al
     menos n fichas iguales, en cualquiera de las dos diagonales.
 
@@ -241,8 +256,11 @@ def gana_diagonalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
         fila, la fila de la ficha que se comprueba.
         columna, la columna de la ficha que se comprueba.
         n, las fichas en línea necesarias para ganar (por defecto, FICHAS_EN_LINEA).
-    Devuelve: True si hay línea en alguna diagonal, False si no la hay o si la casilla está vacía.
+    Devuelve: True si hay línea en alguna diagonal, False si no la hay, si la
+    casilla está vacía o si está fuera del tablero.
     """
+    if not fila_valida(tabla,fila) or not columna_existe(tabla,columna):
+        return False
     ficha = tabla[fila][columna]
     if ficha == VACIO:
         return False
@@ -301,7 +319,7 @@ def gana_diagonalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
     
     return total_1 >= n or total_2 >= n
 
-def comprueba_ganador(tabla,fila,columna,n = FICHAS_EN_LINEA):
+def comprova_guanyador(tabla,fila,columna,n = FICHAS_EN_LINEA):
     """Comprueba si la ficha de una casilla forma una línea de al menos n
     fichas iguales en horizontal, en vertical o en diagonal.
 
@@ -312,7 +330,7 @@ def comprueba_ganador(tabla,fila,columna,n = FICHAS_EN_LINEA):
         n, las fichas en línea necesarias para ganar (por defecto, FICHAS_EN_LINEA).
     Devuelve: True si esa ficha da la victoria, False si no.
     """
-    if gana_horizontalmente(tabla,fila,columna,n) or gana_verticalmente(tabla,fila,columna,n) or gana_diagonalmente(tabla,fila,columna,n):
+    if guanya_horitzontal(tabla,fila,columna,n) or guanya_vertical(tabla,fila,columna,n) or guanya_diagonal(tabla,fila,columna,n):
         return True
     return False
 
@@ -340,14 +358,98 @@ def ultima_ficha_columna(tabla, columna):
 
     Parámetros:
         tabla, el tablero (lista de listas).
-        columna, el número de una columna que exista (empezando en 0).
-    Devuelve: FUERA_TABLERO si en la columna todavía se puede colocar una
-    ficha; si la columna está llena, la ficha de su casilla de arriba.
+        columna, el número de la columna (empezando en 0).
+    Devuelve: FUERA_TABLERO si la columna no existe o si todavía se puede
+    colocar una ficha en ella; si la columna está llena, la ficha de su casilla de arriba.
     """
+    if not columna_existe(tabla,columna):
+        return FUERA_TABLERO
     if columna_valida(tabla,columna):
         return FUERA_TABLERO
 
     if fila_valida(tabla,fila_vacia_mas_alta(tabla,columna)+1):
         return tabla[fila_vacia_mas_alta(tabla,columna)+1][columna]
+
 if __name__ == "__main__":
-    pass
+    # Pruebas de las funciones del tablero. Solo se ejecutan al lanzar este
+    # archivo directamente (python3 tauler.py), no cuando se importa.
+
+    # crea_tauler y hi_ha_espai
+    tabla = crea_tauler(6, 7)
+    assert len(tabla) == 6 and len(tabla[0]) == 7
+    assert hi_ha_espai(tabla)
+
+    # columna_valida y columna_existe
+    assert columna_valida(tabla, 0) and columna_valida(tabla, 6)
+    assert not columna_valida(tabla, -1) and not columna_valida(tabla, 7)
+    assert columna_existe(tabla, 6) and not columna_existe(tabla, 7)
+
+    # coloca_fitxa: las fichas se apilan desde abajo
+    assert coloca_fitxa(tabla, 3, 0) == 5
+    assert coloca_fitxa(tabla, 3, 1) == 4
+    assert tabla[5][3] == FICHA_JUGADOR and tabla[4][3] == FICHA_MAQUINA
+    assert fila_vacia_mas_alta(tabla, 3) == 3
+
+    # una columna llena ya no es válida y no se puede colocar en ella
+    for _ in range(4):
+        coloca_fitxa(tabla, 3, 0)
+    assert not columna_valida(tabla, 3)
+    assert fila_vacia_mas_alta(tabla, 3) == -1
+    assert coloca_fitxa(tabla, 3, 0) == -1
+
+    # colocar_ficha_temp no cambia el tablero original
+    fila, copia = colocar_ficha_temp(tabla, 0, 1)
+    assert copia[fila][0] == FICHA_MAQUINA and tabla[fila][0] == VACIO
+
+    # tablero lleno
+    lleno = crea_tauler(4, 4)
+    for columna in range(4):
+        for _ in range(4):
+            coloca_fitxa(lleno, columna, columna % 2)
+    assert not hi_ha_espai(lleno)
+
+    # horizontal, tocando el borde izquierdo
+    tabla = crea_tauler()
+    for columna in range(4):
+        fila = coloca_fitxa(tabla, columna, 0)
+    assert guanya_horitzontal(tabla, fila, 3) and guanya_horitzontal(tabla, fila, 0)
+    assert not guanya_horitzontal(tabla, fila, 3, 5)
+
+    # vertical, tocando el borde derecho
+    tabla = crea_tauler()
+    for _ in range(4):
+        fila = coloca_fitxa(tabla, 6, 1)
+    assert guanya_vertical(tabla, fila, 6)
+    assert not guanya_horitzontal(tabla, fila, 6)
+
+    # diagonal que sube hacia la derecha: X en (5,0), (4,1), (3,2), (2,3)
+    tabla = crea_tauler()
+    for columna in range(4):
+        for _ in range(columna):
+            coloca_fitxa(tabla, columna, 1)    # fichas O de relleno debajo
+        fila = coloca_fitxa(tabla, columna, 0)
+    assert guanya_diagonal(tabla, 2, 3) and guanya_diagonal(tabla, 4, 1)
+
+    # diagonal que baja hacia la derecha: X en (2,3), (3,4), (4,5), (5,6)
+    tabla = crea_tauler()
+    for columna in range(3, 7):
+        for _ in range(6 - columna):
+            coloca_fitxa(tabla, columna, 1)    # fichas O de relleno debajo
+        coloca_fitxa(tabla, columna, 0)
+    assert guanya_diagonal(tabla, 2, 3) and guanya_diagonal(tabla, 5, 6)
+
+    # tres fichas en una diagonal y dos en la otra (forma de X) no es victoria
+    tabla = [list("......."),
+             list("......."),
+             list("...XX.."),
+             list(".O.OX.."),
+             list(".OOXO.."),
+             list("XXXOO..")]
+    assert not comprova_guanyador(tabla, 4, 2)
+
+    # casillas vacías o fuera del tablero nunca dan victoria
+    assert not comprova_guanyador(crea_tauler(), 5, 0)
+    assert not comprova_guanyador(tabla, -1, 0) and not comprova_guanyador(tabla, 0, 99)
+
+    imprimeix_tauler(tabla)
+    print("Todas las pruebas han pasado.")
