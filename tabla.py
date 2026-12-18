@@ -5,6 +5,7 @@ FICHAS_EN_LINEA = 4
 VACIO = "."
 FICHA_JUGADOR = "X"
 FICHA_MAQUINA = "O"
+FUERA_TABLERO = "_"
 def crear_tabla(filas = FILAS, columnas = COLUMNAS):
     return [[VACIO] * filas for _ in range (columnas)]
 
@@ -28,7 +29,7 @@ def fila_valida(tabla, fila):
     return True
 
 def colocar_ficha(tabla, columna, ficha): #tabla = lista de listas, ficha = 0 jugador, 1 computadora
-    fila_a_colocar = flia_vacia_mas_alta(tabla,columna)
+    fila_a_colocar = fila_vacia_mas_alta(tabla,columna)
     if fila_a_colocar != -1:
         tabla[fila_a_colocar][columna] = FICHA_JUGADOR if ficha == 0 else FICHA_MAQUINA
     return fila_a_colocar
@@ -70,8 +71,7 @@ def gana_horizontalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
             der = False 
     
     return total >= n
-        
-        
+             
 def gana_verticalmente(tabla,fila,columna,n = FICHAS_EN_LINEA):
     ficha = tabla[fila][columna]
     if ficha == VACIO:
@@ -171,7 +171,7 @@ def comprueba_ganador(tabla,fila,columna,n = FICHAS_EN_LINEA):
         return True
     return False
 
-def flia_vacia_mas_alta(tabla, columna): #return -1 si no hay espacios vacios en la columna, cuenta desde arriba hacia abajo para que se pueda usar como indice
+def fila_vacia_mas_alta(tabla, columna): #return -1 si no hay espacios vacios en la columna, cuenta desde arriba hacia abajo para que se pueda usar como indice
     if not columna_valida(tabla,columna):
         return -1
     
@@ -181,6 +181,11 @@ def flia_vacia_mas_alta(tabla, columna): #return -1 si no hay espacios vacios en
             fila_num += 1
     return fila_num
         
+def ultima_ficha_columna(tabla, columna):
+    if columna_valida(tabla,columna):
+        return FUERA_TABLERO
 
+    if fila_valida(tabla,fila_vacia_mas_alta(tabla,columna)+1):
+        return tabla[fila_vacia_mas_alta(tabla,columna)+1][columna]
 if __name__ == "__main__":
     pass

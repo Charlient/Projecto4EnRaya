@@ -47,10 +47,25 @@ def columna_ordenador(tabla):
     for columna in range(len(tabla[0])):
         if t.columna_valida(tabla,columna):
             columnas_libres.append(columna)
-    posicion = random.choice(columnas_libres)
-    return posicion
-    
+    posicion_aleatoria = random.choice(columnas_libres)
 
+    return posicion_aleatoria
+    
+def columna_ordenador_plus(tabla,fichas_en_linea):
+    columnas_libres = []
+    for columna in range(len(tabla[0])):
+        if t.columna_valida(tabla,columna):
+            columnas_libres.append(columna)
+    posicion_aleatoria = random.choice(columnas_libres)
+    for columna in columnas_libres:
+        if t.ultima_ficha_columna(columna) == t.FICHA_MAQUINA:
+            if t.comprueba_ganador(tabla,t.fila_vacia_mas_alta(tabla,columna)+1,columna,fichas_en_linea):
+                print("true")
+                return columna
+            #elif
+            else:
+                print("false")
+    return posicion_aleatoria
 def main():
     args = recibir_argumentos()
     argumentos_incorrectos = False
@@ -81,21 +96,21 @@ def main():
             pedir_columna = True
             while pedir_columna:
                 posicion = demandar_columna()
-                if posicion > columnas-1 or t.flia_vacia_mas_alta(tabla,posicion) == -1:
+                if posicion > columnas-1 or t.fila_vacia_mas_alta(tabla,posicion) == -1:
                     print("\nno se puede colocar una ficha en esa columna\n")
                 else:
                     pedir_columna = False
             
             t.colocar_ficha(tabla,posicion,0)
             
-            if t.comprueba_ganador(tabla,t.flia_vacia_mas_alta(tabla,posicion)+1,posicion,fichas_en_linea):
+            if t.comprueba_ganador(tabla,t.fila_vacia_mas_alta(tabla,posicion)+1,posicion,fichas_en_linea):
                 t.imprimir_tabla(tabla)
                 print("ganaste")
                 terminar = True
 
-            posicion = columna_ordenador(tabla)
+            posicion = columna_ordenador_plus(tabla,fichas_en_linea)
             t.colocar_ficha(tabla,posicion,1)
-            if t.comprueba_ganador(tabla,t.flia_vacia_mas_alta(tabla,posicion),posicion,fichas_en_linea):
+            if t.comprueba_ganador(tabla,t.fila_vacia_mas_alta(tabla,posicion),posicion,fichas_en_linea):
                 t.imprimir_tabla(tabla)
                 print("perdiste")
                 terminar = True
