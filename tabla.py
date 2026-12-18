@@ -33,7 +33,7 @@ def colocar_ficha(tabla, columna, ficha): #tabla = lista de listas, ficha = 0 ju
         tabla[fila_a_colocar][columna] = FICHA_JUGADOR if ficha == 0 else FICHA_MAQUINA
     return fila_a_colocar
 
-def hay_espacio_vacio_tabla(tabla): #tabla = lista de listas
+def no_hay_espacio_vacio_tabla(tabla): #tabla = lista de listas
     for columna in range(len(tabla[0])):
         if columna_valida(tabla,columna):
             vacio = True
